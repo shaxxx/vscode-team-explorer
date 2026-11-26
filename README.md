@@ -61,9 +61,10 @@ what is already there first, so nothing already set up is disturbed.
 
 This repo also has a `tfs-workflow` agent skill, so an AI coding agent can run TFVC commands
 itself — checkout, status, get latest, and so on — through the very same wrapper and saved PAT the
-extension uses. Like the extension, it never checks in on its own: the only way to check in is
-still the extension's own Check In button (or Visual Studio, since the skill can be used without
-the extension installed at all).
+extension uses. Like the extension, it never checks in on its own: when its changes are ready it
+may offer a check-in, naming the files and a one-sentence comment, and it checks in only after you
+say yes. Otherwise you check in yourself, with the extension's Check In button (or Visual Studio,
+since the skill can be used without the extension installed at all).
 
 ```
 Install or update the tfs-workflow skill by following https://github.com/shaxxx/vscode-team-explorer/blob/main/docs/install/skill.md

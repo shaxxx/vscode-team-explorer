@@ -14,9 +14,9 @@ you can follow that page instead and skip this one.
 - **Never** ask the human to paste their personal access token into chat, and never put it on a
   command line. The human creates and saves the token themselves, at the STOP point below - never
   you. Never read or print the contents of the PAT file yourself.
-- **Never** run `tf vc checkin`, or anything that checks changes in. The only way to check in in
-  this project is the VS Code extension's own **Check In** button and its confirmation dialog; an
-  agent must never create another path to it. The skill you are installing carries this same rule.
+- **Never** run `tf vc checkin`, or anything that checks changes in: installing the skill never
+  needs one. The skill you are installing goes no further on its own - it may offer a check-in,
+  and runs one only after the human says yes.
 - **Never** clear a workspace file's read-only bit directly (`chmod`, `attrib -r`) to edit it. Use
   `tf checkout` (through the wrapper) instead.
 - **Stop and ask the human** at every point marked STOP below.

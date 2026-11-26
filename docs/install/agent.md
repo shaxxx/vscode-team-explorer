@@ -16,9 +16,9 @@ instead, starting with [Create a PAT](pat.md).
   themselves, at the STOP point below - never you.
 - **Never** open, read, or print the contents of the PAT file yourself. Check only whether it
   exists and is non-empty (see the STOP step below).
-- **Never** run `tf vc checkin`, or anything that checks changes in. In this project, checking in is
+- **Never** run `tf vc checkin`, or anything that checks changes in. In the extension, checking in is
   reachable only through the **Check In** button's own confirmation dialog inside VS Code. There is no
-  command-line or scripted path, and an agent must not create one.
+  command-line or scripted path into it, and an agent must not create one.
 - **Never** clear a workspace file's read-only bit directly (`chmod`, `attrib -r`) to edit it. Use
   `tf checkout` (through the wrapper) instead - clearing the bit outside TFVC makes the edit invisible
   to source control.
@@ -38,7 +38,8 @@ Before doing anything, ask the human:
    (Windows step 1 below) rather than guessing.
 3. Also install the `tfs-workflow` agent skill, alongside the extension? It lets an AI agent run TFVC
    commands itself (checkout, status, get latest, and so on) through this same wrapper and PAT, and
-   it never checks in on its own either. If yes, this page installs it as its last step, reusing
+   it never checks in on its own either: it may offer a check-in, and runs one only after the human
+   says yes. If yes, this page installs it as its last step, reusing
    everything already done below - see [skill.md](skill.md) for what it does on its own.
 
 ## Windows steps

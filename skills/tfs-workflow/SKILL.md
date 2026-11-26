@@ -106,8 +106,8 @@ When editing files under TFVC:
 4. **Build**: verify the changes compile. A newly created file needs to be in the Visual Studio
    solution first — see New File Workflow below.
 5. **Test**: run relevant unit tests (**NEVER** integration tests).
-6. **Check-in**: the **user** performs check-in manually when ready — never you (see Critical
-   Constraints).
+6. **Check-in**: you may offer it; run it only after the human says yes — see Check-in Workflow
+   below.
 
 ## TF Command Reference (run via `tfp vc`)
 
@@ -117,6 +117,7 @@ When editing files under TFVC:
 | `tfp vc status [/recursive]` | Check pending changes in the workspace |
 | `tfp vc undo <file>` | Undo a checkout, discarding its pending change — **only for a checkout you made yourself**; it discards whatever is pending on the file, including a human's unsaved change, so ask first if you didn't make the change |
 | `tfp vc add <file>` | Add a new file to TFVC |
+| `tfp vc checkin <file>... /comment:@<file>` | Check in the named files — **only after the human says yes**, see Check-in Workflow |
 | `tfp vc get <path> /recursive` | Get the latest version of a folder from the server — always name the folder; a bare `tfp vc get` with no path fetches the **entire workspace** (possibly the whole collection) |
 | `tfp vc diff <file>` | View differences between versions |
 | `tfp vc workfold` | Show workspace → local folder mappings |
@@ -172,10 +173,9 @@ Because the wrapper uses `/noprompt`, these failures return promptly with an err
 
 ## Critical Constraints
 
-1. **NEVER check in automatically.** Do not run `tfp vc checkin` / `tf checkin` under any
-   circumstances — check-in is always a manual action by the user. In VS Code, with the
-   "Team Explorer (TFVC)" extension installed, the only way to check in is its **Check In**
-   button; there is no command-line or scripted path.
+1. **NEVER check in on your own.** Run `tfp vc checkin` only after the human says yes to a
+   check-in you offered, or asks for one themselves — see Check-in Workflow below. Without that
+   yes, checking in is the human's job: the extension's **Check In** button, or Visual Studio.
 2. **Always use the `tfp` wrapper**, never raw `tf.exe` / `wine tf.exe` (a raw call triggers the
    hanging popup).
 3. **Never clear a workspace file's read-only bit (or `chmod`) instead of checking it out** — the
@@ -192,13 +192,41 @@ When creating new files that belong in source control:
 1. Create the file in the appropriate location.
 2. Add to TFVC: `tfp vc add <newfile>`
 3. Include the file in the Visual Studio Solution.
-4. The user will check in when ready.
+4. Check-in: offer it with the new file among the files — see Check-in Workflow below.
+
+## Check-in Workflow
+
+When your changes are done (built and tested), you may offer a check-in in one line: the files and
+a proposed comment of one short sentence. For example:
+
+> Check in `Invoice.cs` and `InvoiceTests.cs` with the comment "Fix rounding of invoice totals."?
+
+Check in only after the human says yes to that offer, or asks for a check-in themselves. Then:
+
+1. **Name exactly the confirmed files.** A bare `tfp vc checkin` checks in **every** pending
+   change in the workspace, including the human's own unrelated work. The yes covers that one
+   check-in — those files, that comment; if either changes, ask again.
+2. **Pass the comment through a file**, UTF-8 **with** a BOM, as the extension's Check In button
+   does. On a command line `%VAR%` is expanded even inside quotes, and without the BOM letters
+   such as `č ć ž š đ` can be mangled.
+   ```powershell
+   $c = Join-Path $env:TEMP "tfvc-comment-$PID.txt"
+   [IO.File]::WriteAllText($c, 'Fix rounding of invoice totals.', [Text.UTF8Encoding]::new($true))
+   & "$env:USERPROFILE\bin\tfp.cmd" vc checkin Invoice.cs InvoiceTests.cs "/comment:@$c"
+   Remove-Item $c
+   ```
+   On Linux, write it with `printf '\xEF\xBB\xBF%s' '<comment>' > /tmp/tfvc-comment.txt` and pass
+   it in Wine's form, `'/comment:@Z:\tmp\tfvc-comment.txt'`: tf runs under Wine, which sees `/` as
+   `Z:`.
+3. **Never add `/override` or `/bypass`.** If the check-in fails (a conflict, a check-in policy, a
+   gated build), show the error and stop; don't resolve, override or retry on your own.
+4. **Report the changeset number** tf prints.
 
 ## The VS Code extension
 
 The "Team Explorer (TFVC)" VS Code extension uses this same `tfp` wrapper and the same PAT file.
-In VS Code, checking in is only ever done through its **Check In** button — nothing automated
-there either.
+Its own check-in is only ever its **Check In** button, which always asks first — nothing there
+checks in automatically either.
 
 ## When This Skill Activates
 

@@ -24,8 +24,14 @@ describe('skills/tfs-workflow/SKILL.md', () => {
     expect(t).toMatch(/^Collection URL: <COLLECTION_URL>\r?$/m);
   });
 
-  it('never lets the agent check in', () => {
-    expect(text()).toMatch(/never check in/i);
+  it('lets the agent check in only after the human says yes, never on its own', () => {
+    const t = text();
+    expect(t).toMatch(/never check in on your own/i);
+    expect(t).toMatch(/only after the human says yes/i);
+  });
+
+  it('passes the check-in comment through a file, as the extension does', () => {
+    expect(text()).toContain('/comment:@');
   });
 
   it('calls the wrapper at the extension\'s default path on both systems', () => {
