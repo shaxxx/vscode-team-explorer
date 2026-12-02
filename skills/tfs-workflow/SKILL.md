@@ -32,6 +32,11 @@ which:
 `/loginType:OAuth` is what makes PAT auth work with the Visual Studio `tf.exe`; `/noprompt` makes
 auth failures **error out in the terminal instead of hanging on a popup**.
 
+**So never add `/noprompt`, `/loginType` or `/login` to a `tfp` command yourself**: the wrapper
+already appends them to every call. tf refuses a switch given twice and runs nothing — it prints
+`Option noprompt is specified more than once.` and exits with code 100. If you see that, drop the
+switch and run the same command again.
+
 **How to invoke it** — this is the extension's own default wrapper location, not a copy bundled
 with this skill:
 
@@ -177,7 +182,8 @@ Because the wrapper uses `/noprompt`, these failures return promptly with an err
    check-in you offered, or asks for one themselves — see Check-in Workflow below. Without that
    yes, checking in is the human's job: the extension's **Check In** button, or Visual Studio.
 2. **Always use the `tfp` wrapper**, never raw `tf.exe` / `wine tf.exe` (a raw call triggers the
-   hanging popup).
+   hanging popup), and never add `/noprompt`, `/loginType` or `/login` to it — the wrapper
+   already does (see Authentication above).
 3. **Never clear a workspace file's read-only bit (or `chmod`) instead of checking it out** — the
    edit becomes invisible to TFVC. Clearing it directly is only correct for a file confirmed
    **not** to be under TFVC (see Error Handling above).

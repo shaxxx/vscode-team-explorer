@@ -34,6 +34,11 @@ describe('skills/tfs-workflow/SKILL.md', () => {
     expect(text()).toContain('/comment:@');
   });
 
+  it('tells the agent not to add the switches the wrapper already appends', () => {
+    // tf rejects a duplicated switch outright ("Option noprompt is specified more than once.").
+    expect(text()).toMatch(/never add `\/noprompt`, `\/loginType` or `\/login`/i);
+  });
+
   it('calls the wrapper at the extension\'s default path on both systems', () => {
     const t = text();
     expect(t).toContain('\\bin\\tfp.cmd');
